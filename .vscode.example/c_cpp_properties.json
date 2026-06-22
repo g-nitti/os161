@@ -1,0 +1,42 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/src/kern/include",
+                "${workspaceFolder}/src/kern/lib",
+                "${workspaceFolder}/src/kern/compile/DUMBVM",
+                "${workspaceFolder}/src/kern/compile/DUMBVM/includelinks",
+                "${workspaceFolder}/src/kern/dev/generic",
+                "${workspaceFolder}/src/kern/dev/lamebus",
+                "${workspaceFolder}/src/kern/dev",
+                "${workspaceFolder}/src/kern/arch/sys161/include",
+                "${workspaceFolder}/src/kern/arch/mips/thread",
+                "${workspaceFolder}/src/kern/arch/mips/include/kern",
+                "${workspaceFolder}/src/kern/arch/mips/include",
+                "${workspaceFolder}/src/kern/fs/semfs",
+                "${workspaceFolder}/src/kern/fs/sfs",
+                "${workspaceFolder}/src/kern/include/kern",
+                "${workspaceFolder}/src/kern/compile/DUMBVM",
+                "${workspaceFolder}/src/userland/testbin/randcall",
+                "${workspaceFolder}/src/userland/testbin/frack",
+                "${workspaceFolder}/src/userland/testbin/schedpong",
+                "${workspaceFolder}/src/userland/testbin/badcall",
+                "${workspaceFolder}/src/userland/testbin/f_test",
+                "${workspaceFolder}/src/userland/sbin/mksfs",
+                "${workspaceFolder}/src/userland/sbin/sfsck",
+                "${workspaceFolder}/src/userland/include",
+                "${workspaceFolder}/src/userland/include/test",
+                "${workspaceFolder}/src/userland/include/types",
+                "${workspaceFolder}/src/userland/include/sys",
+                "${workspaceFolder}/src/userland/lib/hostcompat",
+                "${workspaceFolder}/src/common/gcc-millicode"
+            ],
+            "defines": [],
+            "cStandard": "c99",
+            "cppStandard": "c++14",
+            "intelliSenseMode": "gcc-x64"
+        }
+    ],
+    "version": 4
+}

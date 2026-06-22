@@ -1,0 +1,51 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "OS/161: attach Dockerized GDB",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "/work/root/kernel",
+            "args": [],
+            "stopAtEntry": true,
+            "cwd": "/work",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "pipeTransport": {
+                "pipeProgram": "docker",
+                "pipeArgs": [
+                    "run", "--rm", "-i",
+                    "-v", "${workspaceFolder}/src:/work/src",
+                    "-v", "${workspaceFolder}/.os161/root:/work/root",
+                    "-w", "/work",
+                    "os161-toolchain",
+                    "sh", "-c"
+                ],
+                "debuggerPath": "/usr/local/os161/bin/mips-harvard-os161-gdb",
+                "pipeCwd": "${workspaceFolder}"
+            },
+            "sourceFileMap": {
+                "/work/src": "${workspaceFolder}/src",
+                "/work/root": "${workspaceFolder}/.os161/root"
+            },
+            "setupCommands": [
+                {
+                    "description": "Add OS/161 kernel build directories to GDB's source path",
+                    "text": "dir src/kern/compile/HELLO:src/kern/compile/DUMBVM:src/kern",
+                    "ignoreFailures": false
+                },
+                {
+                    "description": "Add OS/161 kernel build directories to GDB's source path",
+                    "text": "target remote unix:root/.sockets/gdb",
+                    "ignoreFailures": false
+                },
+                {
+                    "description": "Enable pretty-printing for GDB",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": false
+                }
+            ]
+        }
+    ]
+}

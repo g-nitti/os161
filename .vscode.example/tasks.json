@@ -1,0 +1,30 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "OS/161: run-debug",
+            "type": "shell",
+            "command": "echo OS161_RUN_DEBUG_START; (while [ ! -S .os161/root/.sockets/gdb ]; do sleep 0.1; done; echo OS161_GDB_SOCKET_READY) & READY_PID=$!; make run-debug; STATUS=$?; kill \"$READY_PID\" 2>/dev/null; exit \"$STATUS\"",
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": false
+            },
+            "problemMatcher": {
+                "owner": "os161",
+                "pattern": [
+                    {
+                        "regexp": "^(.*)$",
+                        "message": 1
+                    }
+                ],
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^OS161_RUN_DEBUG_START$",
+                    "endsPattern": "^OS161_GDB_SOCKET_READY$"
+                }
+            }
+        }
+    ]
+}
