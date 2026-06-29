@@ -32,7 +32,6 @@
 #include <kern/syscall.h>
 #include <lib.h>
 #include <mips/trapframe.h>
-#include <thread.h>
 #include <current.h>
 #include <syscall.h>
 
@@ -110,6 +109,27 @@ syscall(struct trapframe *tf)
 		break;
 
 	    /* Add stuff here */
+	    case SYS_write:
+	        retval = sys_write((int)tf->tf_a0,
+				(userptr_t)tf->tf_a1,
+				(size_t)tf->tf_a2);
+		/* error: function not implemented */
+                if (retval<0) err = ENOSYS; 
+		else err = 0;
+                break;
+	    case SYS_read:
+	        retval = sys_read((int)tf->tf_a0,
+				(userptr_t)tf->tf_a1,
+				(size_t)tf->tf_a2);
+		/* error: function not implemented */
+                if (retval<0) err = ENOSYS; 
+		else err = 0;
+                break;
+	    case SYS__exit:
+	        /* TODO: just avoid crash */
+ 	        sys__exit((int)tf->tf_a0);
+ 	        err = 0;
+                break;
 
 	    default:
 		kprintf("Unknown syscall %d\n", callno);
