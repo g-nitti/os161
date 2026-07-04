@@ -154,10 +154,9 @@ lock_create(const char *name)
                 return NULL;
         }
 
-	HANGMAN_LOCKABLEINIT(&lock->lk_hangman, lock->lk_name);
-
         // add stuff here as needed
 
+<<<<<<< Updated upstream
         lock->lk_wchan = wchan_create(lock->lk_name);
 	if (lock->lk_wchan == NULL) {
 		kfree(lock->lk_name);
@@ -168,6 +167,16 @@ lock_create(const char *name)
 	spinlock_init(&lock->lk_lock);
         lock->lk_holder = NULL;
 
+=======
+	lock->lk_wchan = wchan_create(lock->lk_name);
+	if (lock->lk_wchan == NULL) {
+	  kfree(lock->lk_name);
+	  kfree(lock);
+	  return NULL;
+	}
+	lock->lk_owner = NULL;
+	spinlock_init(&lock->lk_lock);
+>>>>>>> Stashed changes
         return lock;
 }
 
@@ -177,8 +186,12 @@ lock_destroy(struct lock *lock)
         KASSERT(lock != NULL);
 
         // add stuff here as needed
+<<<<<<< Updated upstream
 
         spinlock_cleanup(&lock->lk_lock);
+=======
+	spinlock_cleanup(&lock->lk_lock);
+>>>>>>> Stashed changes
 	wchan_destroy(lock->lk_wchan);
         kfree(lock->lk_name);
         kfree(lock);
@@ -187,11 +200,20 @@ lock_destroy(struct lock *lock)
 void
 lock_acquire(struct lock *lock)
 {
+<<<<<<< Updated upstream
 	/* Call this (atomically) before waiting for a lock */
 	HANGMAN_WAIT(&curthread->t_hangman, &lock->lk_hangman);
 
+=======
+>>>>>>> Stashed changes
         // Write this
+        KASSERT(lock != NULL);
+	if (lock_do_i_hold(lock)) {
+	  kprintf("AAACKK!\n");
+	}
+	KASSERT(!(lock_do_i_hold(lock)));
 
+<<<<<<< Updated upstream
         spinlock_acquire(&lock->lk_lock);
         while(lock->lk_holder != NULL) {
                 wchan_sleep(lock->lk_wchan, &lock->lk_lock);
@@ -200,27 +222,65 @@ lock_acquire(struct lock *lock)
         spinlock_release(&lock->lk_lock);
 	/* Call this (atomically) once the lock is acquired */
 	HANGMAN_ACQUIRE(&curthread->t_hangman, &lock->lk_hangman);
+=======
+        KASSERT(curthread->t_in_interrupt == false);
+
+	spinlock_acquire(&lock->lk_lock);        
+	while (lock->lk_owner != NULL) {
+	  wchan_sleep(lock->lk_wchan, &lock->lk_lock);
+        }
+        KASSERT(lock->lk_owner == NULL);
+        lock->lk_owner=curthread;
+	spinlock_release(&lock->lk_lock);
+        (void)lock;  // suppress warning until code gets written
+>>>>>>> Stashed changes
 }
 
 void
 lock_release(struct lock *lock)
 {
-	/* Call this (atomically) when the lock is released */
-	//HANGMAN_RELEASE(&curthread->t_hangman, &lock->lk_hangman);
-
         // Write this
+<<<<<<< Updated upstream
         spinlock_acquire(&lock->lk_lock);
         KASSERT(lock->lk_holder == curthread);
         lock->lk_holder = NULL;
         wchan_wakeone(lock->lk_wchan, &lock->lk_lock);
         spinlock_release(&lock->lk_lock);
+=======
+	KASSERT(lock != NULL);
+	KASSERT(lock_do_i_hold(lock));
+	spinlock_acquire(&lock->lk_lock);
+        lock->lk_owner=NULL;
+	/*  G.Cabodi - 2019: no problem here owning a spinlock, as V/wchan_wakeone 
+	    do not lead to wait state */
+        wchan_wakeone(lock->lk_wchan, &lock->lk_lock);
+	spinlock_release(&lock->lk_lock);
+
+        (void)lock;  // suppress warning until code gets written
+>>>>>>> Stashed changes
 }
 
 bool
 lock_do_i_hold(struct lock *lock)
 {
         // Write this
+<<<<<<< Updated upstream
         bool ret = false;
+=======
+        bool res;
+	/*  G.Cabodi - 2019: this could possibly work without spinlock for mutual 
+	    exclusion, which could simplify the semaphore-based solution, by 
+	    removing the spinlock. 
+	    Whenever the current thread owns the lock, the test is safe without 
+	    guaranteeing mutual exclusion. 
+	    If NOT the owner, a wrong verdict could happen (very low chance!!!)
+            by wrongly reading a pointer == curthread. However, using the spinlock 
+	    is good practice for shared data. */
+	spinlock_acquire(&lock->lk_lock);
+	res = lock->lk_owner == curthread;
+	spinlock_release(&lock->lk_lock);
+	return res;
+>>>>>>> Stashed changes
 
         spinlock_acquire(&lock->lk_lock);
         if (lock->lk_holder == curthread) {
@@ -253,6 +313,7 @@ cv_create(const char *name)
         }
         
         // add stuff here as needed
+<<<<<<< Updated upstream
         cv->cv_wchan = wchan_create(cv->cv_name);
 	if (cv->cv_wchan == NULL) {
 		kfree(cv->cv_name);
@@ -262,6 +323,15 @@ cv_create(const char *name)
 
 	spinlock_init(&cv->cv_lock);
 
+=======
+	cv->cv_wchan = wchan_create(cv->cv_name);
+	if (cv->cv_wchan == NULL) {
+	        kfree(cv->cv_name);
+		kfree(cv);
+		return NULL;
+	}
+        spinlock_init(&cv->cv_lock);
+>>>>>>> Stashed changes
         return cv;
 }
 
@@ -271,8 +341,12 @@ cv_destroy(struct cv *cv)
         KASSERT(cv != NULL);
 
         // add stuff here as needed
+<<<<<<< Updated upstream
 
         spinlock_cleanup(&cv->cv_lock);
+=======
+	spinlock_cleanup(&cv->cv_lock);
+>>>>>>> Stashed changes
 	wchan_destroy(cv->cv_wchan);
         kfree(cv->cv_name);
         kfree(cv);
@@ -296,6 +370,12 @@ cv_wait(struct cv *cv, struct lock *lock)
 	   (possibly) going to wait state in lock_acquire. 
 	   Atomicity wakeup+lock_acquire not guaranteed (but not necessary!) */
 	lock_acquire(lock);
+<<<<<<< Updated upstream
+=======
+
+        (void)cv;    // suppress warning until code gets written
+        (void)lock;  // suppress warning until code gets written
+>>>>>>> Stashed changes
 }
 
 void
@@ -305,9 +385,19 @@ cv_signal(struct cv *cv, struct lock *lock)
         KASSERT(lock != NULL);
 	KASSERT(cv != NULL);
 	KASSERT(lock_do_i_hold(lock));
+<<<<<<< Updated upstream
 	spinlock_acquire(&cv->cv_lock);
 	wchan_wakeone(cv->cv_wchan,&cv->cv_lock);
 	spinlock_release(&cv->cv_lock);
+=======
+	/* g.Cabodi - 2019: here the spinlock is NOT required, as no atomic operation 
+	   has to be done. The spinlock is just acquired because needed by wakeone */
+	spinlock_acquire(&cv->cv_lock);
+	wchan_wakeone(cv->cv_wchan,&cv->cv_lock);
+	spinlock_release(&cv->cv_lock);
+	(void)cv;    // suppress warning until code gets written
+	(void)lock;  // suppress warning until code gets written
+>>>>>>> Stashed changes
 }
 
 void
@@ -317,7 +407,16 @@ cv_broadcast(struct cv *cv, struct lock *lock)
         KASSERT(lock != NULL);
 	KASSERT(cv != NULL);
 	KASSERT(lock_do_i_hold(lock));
+<<<<<<< Updated upstream
 	spinlock_acquire(&cv->cv_lock);
 	wchan_wakeall(cv->cv_wchan,&cv->cv_lock);
 	spinlock_release(&cv->cv_lock);
+=======
+	/* G.Cabodi - 2019: see comment on spinlocks in cv_signal */
+	spinlock_acquire(&cv->cv_lock);
+	wchan_wakeall(cv->cv_wchan,&cv->cv_lock);
+	spinlock_release(&cv->cv_lock);
+	(void)cv;    // suppress warning until code gets written
+	(void)lock;  // suppress warning until code gets written
+>>>>>>> Stashed changes
 }

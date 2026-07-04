@@ -33,6 +33,7 @@
 #include <lib.h>
 #include <mips/trapframe.h>
 #include <current.h>
+#include <addrspace.h>
 #include <syscall.h>
 
 
@@ -97,44 +98,64 @@ syscall(struct trapframe *tf)
 	 */
 
 	retval = 0;
+	err = 0;
 
 	switch (callno) {
+
 	    case SYS_reboot:
-		err = sys_reboot(tf->tf_a0);
+			err = sys_reboot(tf->tf_a0);
 		break;
 
 	    case SYS___time:
-		err = sys___time((userptr_t)tf->tf_a0,
+			err = sys___time((userptr_t)tf->tf_a0,
 				 (userptr_t)tf->tf_a1);
-		break;
+			break;
 
 	    /* Add stuff here */
 	    case SYS_write:
 	        retval = sys_write((int)tf->tf_a0,
 				(userptr_t)tf->tf_a1,
 				(size_t)tf->tf_a2);
-		/* error: function not implemented */
-                if (retval<0) err = ENOSYS; 
-		else err = 0;
-                break;
+			/* error: function not implemented */
+            if (retval<0) err = ENOSYS; 
+				else err = 0;
+            break;
+
 	    case SYS_read:
 	        retval = sys_read((int)tf->tf_a0,
 				(userptr_t)tf->tf_a1,
 				(size_t)tf->tf_a2);
-		/* error: function not implemented */
-                if (retval<0) err = ENOSYS; 
-		else err = 0;
-                break;
+			if (retval<0) err = ENOSYS; 
+				else err = 0;
+			break;
+
 	    case SYS__exit:
 	        /* TODO: just avoid crash */
  	        sys__exit((int)tf->tf_a0);
- 	        err = 0;
-                break;
+            break;
+
+	    case SYS_waitpid:
+	        retval = sys_waitpid((pid_t)tf->tf_a0,
+				(userptr_t)tf->tf_a1,
+				(int)tf->tf_a2);
+            if (retval<0) err = ENOSYS; 
+				else err = 0;
+            break;
+	    
+		case SYS_getpid:
+	        retval = sys_getpid();
+        	if (retval<0) err = ENOSYS; 
+				else err = 0;
+            break;
+	    
+		case SYS_fork:
+	        err = sys_fork(tf,&retval);
+            break;
 
 	    default:
-		kprintf("Unknown syscall %d\n", callno);
-		err = ENOSYS;
-		break;
+			kprintf("Unknown syscall %d\n", callno);
+			err = ENOSYS;
+			break;
 	}
 
 
@@ -177,5 +198,16 @@ syscall(struct trapframe *tf)
 void
 enter_forked_process(struct trapframe *tf)
 {
-	(void)tf;
+	// Duplicate frame so it's on stack
+	struct trapframe forkedTf = *tf; // copy trap frame onto kernel stack
+
+	forkedTf.tf_v0 = 0; // return value is 0
+        forkedTf.tf_a3 = 0; // return with success
+
+	forkedTf.tf_epc += 4; // return to next instruction
+	
+	as_activate();
+
+
+	mips_usermode(&forkedTf);
 }
